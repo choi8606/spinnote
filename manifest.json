@@ -1,0 +1,14 @@
+{
+  "name": "스핀노트 — LP바 QR 주문 & 신청곡",
+  "short_name": "스핀노트",
+  "description": "LP바 테이블 QR로 메뉴 주문 · LP 신청곡 · 지금 도는 판",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "lang": "ko",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
