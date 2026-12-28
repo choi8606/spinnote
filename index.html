@@ -215,7 +215,10 @@ a{color:inherit}
   background:#15161b;
 }
 .cover-wrap svg{width:100%;height:100%;display:block}
-.cover-wrap.flash svg{animation:coverSwap .65s cubic-bezier(.2,.85,.25,1.05) both}
+.cover-wrap img{width:100%;height:100%;display:block;object-fit:cover;background:#15161b}
+.cover-wrap .cover-fb{display:block;width:100%;height:100%}
+.cover-wrap .cover-fb svg{width:100%;height:100%;display:block}
+.cover-wrap.flash svg,.cover-wrap.flash img{animation:coverSwap .65s cubic-bezier(.2,.85,.25,1.05) both}
 .vinyl-wrap{
   position:absolute;right:0;top:50%;transform:translateY(-50%);
   width:200px;height:200px;z-index:1;
@@ -441,6 +444,9 @@ a{color:inherit}
 .tl-item.is-now .tl-card{border-color:rgba(var(--ambient),.42);background:linear-gradient(180deg, rgba(var(--ambient),.14), rgba(255,255,255,.03))}
 .tl-cover{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;box-shadow:0 10px 20px -8px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.10)}
 .tl-cover svg{width:100%;height:100%;display:block}
+.tl-cover img{width:100%;height:100%;display:block;object-fit:cover;background:#15161b}
+.tl-cover .cover-fb{display:block;width:100%;height:100%}
+.tl-cover .cover-fb svg{width:100%;height:100%;display:block}
 .tl-info{flex:1;min-width:0}
 .tl-title-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .tl-title{font-family:var(--font-serif);font-size:15px;font-weight:700;line-height:1.28;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -1211,7 +1217,8 @@ body[data-tab="song"] .composer{display:block}
       year: v.year || null, genre: v.genre || '신청곡', note: v.note || '',
       c: v.c.slice(0,3).map(String), pattern: v.pattern || 'dots',
       mode: v.mode === 'app' ? 'app' : 'lp',
-      startedAt: v.startedAt || new Date().toISOString()
+      startedAt: v.startedAt || new Date().toISOString(),
+      photo: v.photo ? String(v.photo) : null
     };
   }
 
@@ -1441,9 +1448,15 @@ body[data-tab="song"] .composer{display:block}
     return AVATARS[hashStr(nick || 'x') % AVATARS.length];
   }
 
+  function coverImgOrSvg(p){
+    if(p && p.photo){
+      return '<img src="' + esc(p.photo) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="cover-fb" style="display:none">' + coverSVG(p) + '</span>';
+    }
+    return coverSVG(p);
+  }
   function renderGuestNow(){
     const n = state.now;
-    document.getElementById('guestCover').innerHTML = coverSVG(n);
+    document.getElementById('guestCover').innerHTML = coverImgOrSvg(n);
     document.getElementById('guestTitle').textContent = n.title;
     document.getElementById('guestArtist').textContent = n.artist;
     document.getElementById('guestNote').textContent = n.note || '';
@@ -1530,7 +1543,7 @@ body[data-tab="song"] .composer{display:block}
         '<div class="tl-time mono">' + hhmm(p.ts) + '</div>' +
         '<div class="tl-rail" aria-hidden="true"><span class="tl-dot' + (p.mode === 'app' ? ' app' : '') + '"></span></div>' +
         '<div class="tl-card">' +
-          '<div class="tl-cover">' + coverSVG(p) + '</div>' +
+          '<div class="tl-cover">' + coverImgOrSvg(p) + '</div>' +
           '<div class="tl-info">' +
             '<div class="tl-title-row">' + (i === 0 ? '<span class="new-tag">NOW</span>' : '') + '<h3 class="tl-title">' + esc(p.title) + '</h3></div>' +
             '<p class="tl-sub">' + esc(p.artist) + (p.year ? ' · <span class="mono">' + p.year + '</span>' : '') + '</p>' +
@@ -2032,9 +2045,19 @@ body[data-tab="song"] .composer{display:block}
     while(s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
     return s + '…';
   }
-  function drawCover(ctx, x, y, s, p){
+  function drawCover(ctx, x, y, s, p, img){
     ctx.save();
     roundRectPath(ctx, x, y, s, s, s*0.12); ctx.clip();
+    if(img){
+      /* 실제 앨범 커버 사진이 있으면 사진을 꽉 채워 그려요 (실패 시 아래 패턴 커버) */
+      const iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+      const side = Math.min(iw, ih);
+      ctx.drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, x, y, s, s);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5;
+      roundRectPath(ctx, x, y, s, s, s*0.12); ctx.stroke();
+      return;
+    }
     const g = ctx.createLinearGradient(x, y, x+s, y+s);
     g.addColorStop(0, p.c[0]); g.addColorStop(1, p.c[1]);
     ctx.fillStyle = g; ctx.fillRect(x, y, s, s);
@@ -2078,7 +2101,7 @@ body[data-tab="song"] .composer{display:block}
     roundRectPath(ctx, x, y, s, s, s*0.12); ctx.stroke();
   }
 
-  function drawStory(){
+  function drawStory(imgs){
     const log = todayPlayed();
     if(!log.length) return null;
     const W = 1080, H = 1920;
@@ -2149,7 +2172,7 @@ body[data-tab="song"] .composer{display:block}
     shown.forEach(function(p, i){
       const y = listTop + i * rowH;
       const lp = p.mode === 'lp';
-      drawCover(ctx, M, y + 2, cs, p);
+      drawCover(ctx, M, y + 2, cs, p, imgs ? imgs[i] : null);
       const tx = M + cs + 32;
       // 시간 — LP 민트 · 앱 스카이
       ctx.fillStyle = lp ? '#7ee8c8' : '#8fc4ff'; ctx.font = '600 27px "JetBrains Mono", "Noto Sans Mono CJK KR", monospace';
@@ -2198,9 +2221,40 @@ body[data-tab="song"] .composer{display:block}
     return cv.toDataURL('image/png');
   }
 
+  function loadCoverImg(url){
+    return new Promise(function(resolve){
+      try{
+        let done = false;
+        const fin = function(v){ if(done) return; done = true; resolve(v); };
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function(){ fin(img); };
+        img.onerror = function(){ fin(null); };
+        setTimeout(function(){ fin(null); }, 4000);
+        img.src = url;
+      }catch(e){ resolve(null); }
+    });
+  }
+  function storyDataUrl(imgs){
+    let url = null;
+    try{ url = drawStory(imgs); }catch(e){ url = null; }
+    if(!url && imgs && imgs.some(Boolean)){
+      try{ url = drawStory(null); }catch(e2){ url = null; }   /* 사진 캔버스가 막히면 패턴 커버로 */
+    }
+    return url;
+  }
   function openStory(){
-    let dataUrl = null;
-    try{ dataUrl = drawStory(); }catch(e){ dataUrl = null; }
+    const log = todayPlayed();
+    if(!log.length){ toast('아직 오늘의 선곡표가 비어 있어요'); return; }
+    const shown = log.slice(0, 7);
+    if(!shown.some(function(p){ return p.photo; })){
+      showStory(storyDataUrl(null));
+      return;
+    }
+    Promise.all(shown.map(function(p){ return p.photo ? loadCoverImg(p.photo) : Promise.resolve(null); }))
+      .then(function(imgs){ showStory(storyDataUrl(imgs)); });
+  }
+  function showStory(dataUrl){
     if(!dataUrl){ toast('아직 오늘의 선곡표가 비어 있어요'); return; }
     document.getElementById('storyPreview').src = dataUrl;
     const a = document.getElementById('storyDownload');

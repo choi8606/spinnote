@@ -480,6 +480,31 @@ a{color:inherit}
 .al-del:hover,.al-del:active{background:rgba(255,122,154,.13);color:var(--heart-hi)}
 .lp-photo-fallback{display:block;width:100%;height:100%}
 .lp-photo-fallback svg{width:100%;height:100%;display:block}
+
+/* 전 세계 앨범 · LP 실시간 검색 (iTunes) */
+.al-cap{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted);padding:2px 4px 1px}
+.al-loading{display:flex;align-items:center;justify-content:center;gap:9px;padding:22px 12px;font-size:12.5px;border-radius:16px;border:1px dashed var(--line-strong);color:var(--ink-2)}
+.lp-spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:var(--sky);animation:lpSpin .8s linear infinite;flex:none}
+@keyframes lpSpin{to{transform:rotate(360deg)}}
+.al-retry{margin-top:10px;min-height:40px;padding:0 16px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--on-white);background:linear-gradient(180deg,#fff,#e7e9ee)}
+.lp-res{flex-direction:column;align-items:stretch;gap:5px;padding:6px}
+.lp-res-main{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:3px;border-radius:12px;transition:background .2s ease}
+.lp-res-main:active{background:rgba(255,255,255,.06)}
+.lp-res .al-cover{width:54px;height:54px;border-radius:12px}
+.lp-res .al-info{flex:1;min-width:0}
+.kind-tag{display:inline-block;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(122,184,255,.18);color:var(--sky-hi);vertical-align:1.5px;margin-right:5px}
+.kind-tag.is-song{background:rgba(126,232,200,.16);color:#9bf0da}
+.lp-res-act{display:flex;align-items:center;gap:6px}
+.lp-act-spin{flex:1;min-width:0;min-height:42px;padding:0 10px;border-radius:12px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--on-white);background:linear-gradient(180deg,#ffffff,#e7e9ee);box-shadow:0 10px 20px -14px rgba(0,0,0,.65), inset 0 1px 0 #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .12s ease}
+.lp-act-spin:active{transform:scale(.97)}
+.lp-act-save{flex:none;min-height:42px;padding:0 11px;border-radius:12px;font-size:12px;font-weight:800;color:var(--ink-2);border:1px solid var(--line-strong);background:rgba(255,255,255,.05);white-space:nowrap;transition:transform .12s ease}
+.lp-act-save:active{transform:scale(.96)}
+.lp-act-save.is-saved,.lp-act-save:disabled{color:#9bf0da;border-color:rgba(126,232,200,.42);background:rgba(126,232,200,.10);opacity:.9}
+.cover-fb{display:block;width:100%;height:100%}
+.cover-fb svg{width:100%;height:100%;display:block}
+.manual-lp-link{display:block;margin:10px auto 0;padding:6px 10px;min-height:32px;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(255,255,255,.22)}
+.manual-lp-link:active{color:var(--ink-2)}
+
 .lp-photo-clear{align-self:flex-start;min-height:44px;padding:0 10px;margin-left:-10px;font-size:11.5px;font-weight:700;color:var(--muted);border-radius:10px;transition:color .2s ease,background .2s ease}
 .lp-photo-clear:active,.lp-photo-clear:hover{color:var(--heart-hi);background:rgba(255,122,154,.10)}
 .lp-actions{align-items:stretch}
@@ -873,11 +898,11 @@ a{color:inherit}
         <section class="spin-sec card" aria-labelledby="spinTitle">
           <div class="spin-head">
             <h2 class="serif" id="spinTitle">지금 도는 판 직접 올리기</h2>
-            <button type="button" class="newlp-btn" id="newLpBtn" aria-haspopup="dialog" aria-label="새 LP 등록">＋ 새 LP</button>
           </div>
-          <p class="section-sub">명반 12장이나 <b>＋ 새 LP</b>로 직접 넣은 판을 골라 바로 틀어요</p>
-          <input id="albumSearch" class="search-input" type="search" placeholder="Kind, 유재하, 시티팝…" aria-label="명반 검색" autocomplete="off" spellcheck="false">
-          <div class="album-results" id="albumResults"></div>
+          <p class="section-sub">가수 · 앨범명 · 곡명을 검색해 바로 틀어요</p>
+          <input id="albumSearch" class="search-input" type="search" placeholder="예) 유재하, Kind of Blue, 시티팝…" aria-label="전 세계 앨범 · 곡 검색" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <div class="album-results" id="albumResults" aria-live="polite"></div>
+          <button type="button" class="manual-lp-link" id="manualLpLink">검색에 안 나오면 직접 입력</button>
         </section>
 
         <section class="settings card" aria-labelledby="settingsTitle">
@@ -1072,9 +1097,9 @@ a{color:inherit}
 <div class="modal-backdrop" id="lpEditModal" role="dialog" aria-modal="true" aria-labelledby="lpTitle" aria-hidden="true">
   <div class="modal modal-wide">
     <button type="button" class="modal-close" data-close-modal aria-label="닫기">✕</button>
-    <p class="eyebrow">NEW LP</p>
-    <h2 id="lpTitle">새 LP 등록</h2>
-    <p>매장에 있는 LP를 직접 추가해요. 저장하면 <b>지금 도는 판 직접 올리기</b> 목록 맨 앞에 올라가요.</p>
+    <p class="eyebrow">MANUAL LP</p>
+    <h2 id="lpTitle">LP 직접 입력</h2>
+    <p>검색에 안 나오는 희귀 LP는 여기에 직접 넣어요. 저장하면 <b>내 LP장</b> 맨 앞에 올라가요.</p>
 
     <div class="me-photo-row">
       <div class="me-photo"><img id="lpPhotoImg" alt="커버 사진 미리보기" hidden><span class="lp-photo-fallback" id="lpPhotoFallback"></span></div>
@@ -1380,7 +1405,13 @@ a{color:inherit}
     return ALBUMS.find(function(a){ return a.id === id; }) || null;
   }
   function coverMedia(entry){
-    if(entry && entry.photo) return '<img src="' + esc(entry.photo) + '" alt="">';
+    if(entry && entry.photo){
+      const url = String(entry.photo);
+      if(/^https?:\/\//i.test(url)){
+        return '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="cover-fb" style="display:none">' + coverSVG(entry) + '</span>';
+      }
+      return '<img src="' + esc(url) + '" alt="">';
+    }
     return coverSVG(entry);
   }
   function pseudoEntry(title, artist){
@@ -1882,7 +1913,7 @@ a{color:inherit}
     now: null,
     inquiries: [],
     inqType: '오류 신고',
-    ui: { newOrder:null, newReq:null, pulseReq:null, sort:'latest', hiddenOpen:false, canceledOpen:false, albumQuery:'', newLpId:null },
+    ui: { newOrder:null, newReq:null, pulseReq:null, sort:'latest', hiddenOpen:false, canceledOpen:false, albumQuery:'', newLpId:null, liveState:'idle', liveResults:[] },
     edit: null
   };
 
@@ -2373,33 +2404,301 @@ a{color:inherit}
     l.classList.toggle('active', !pop); l.setAttribute('aria-pressed', String(!pop));
     p.classList.toggle('active', pop); p.setAttribute('aria-pressed', String(pop));
   }
-  function renderAlbumResults(){
-    const box = document.getElementById('albumResults');
-    const prevScroll = box.scrollTop;
-    const list = filterAlbums(state.ui.albumQuery);
-    if(!list.length){
-      box.innerHTML = '<div class="al-empty">앗, 딱 맞는 명반을 못 찾았어요.<br><span>곡명과 아티스트를 그대로 넣거나, 대기열에서 <b>▶ 자동으로 틀기</b>로 앱 재생을 보내 보세요.</span></div>';
+  /* ============================================================
+     전 세계 앨범 · LP 실시간 검색 (iTunes Search API · 무료 · 키 없음)
+     - country=KR 는 결과가 비어 와서 country=US 로 검색해요(한국·일본 앨범도 그대로 나와요)
+     - entity=album + entity=song 을 함께 불러 앨범명 · 가수명 · 곡명 어느 쪽으로 쳐도 나와요
+     ============================================================ */
+  const ITUNES = { timer: null, seq: 0, cache: {} };
+  const ITUNES_GENRE_KO = {
+    'Jazz':'재즈','K-Pop':'K-Pop','Pop':'팝','Dance':'댄스','Electronic':'일렉트로닉','House':'하우스',
+    'Rock':'록','Alternative':'얼터너티브','R&B/Soul':'R&B','Soul':'소울','Folk':'포크','Singer/Songwriter':'싱어송라이터',
+    'Hip-Hop/Rap':'힙합','J-Pop':'J-Pop','Anime':'애니메이션','Soundtrack':'사운드트랙','Original Score':'영화음악',
+    'Classical':'클래식','Country':'컨트리','Blues':'블루스','World':'월드','Worldwide':'월드','Latin':'라틴','Reggae':'레게'
+  };
+  function itunesHiRes(url){
+    return String(url || '').replace(/\/\d+x\d+bb\.(jpg|jpeg|png|webp)$/i, '/600x600bb.$1');
+  }
+  function itunesYear(iso){
+    const m = /^(\d{4})/.exec(String(iso || ''));
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function itunesGenre(g){
+    const raw = String(g || '').trim();
+    if(!raw) return '';
+    return ITUNES_GENRE_KO[raw] || raw;
+  }
+  function mapItunesAlbum(r){
+    const cid = r && r.collectionId;
+    const title = String((r && r.collectionName) || '').trim();
+    if(!cid || !title) return null;
+    const art = itunesHiRes(r.artworkUrl100);
+    if(!art) return null;
+    const count = r.trackCount || 0;
+    return {
+      key: 'a' + cid, kind: 'album', id: 'itms-a' + cid, albumId: 'itms-a' + cid, collectionId: String(cid),
+      title: title, artist: String(r.artistName || '').trim() || '아티스트 미상',
+      year: itunesYear(r.releaseDate), genre: itunesGenre(r.primaryGenreName) || '앨범',
+      note: '', sub: count ? count + '곡 수록' : '', artwork: art
+    };
+  }
+  function mapItunesSong(r){
+    const tid = r && r.trackId, cid = r && r.collectionId;
+    const title = String((r && r.trackName) || '').trim();
+    if(!tid || !cid || !title) return null;
+    const art = itunesHiRes(r.artworkUrl100);
+    if(!art) return null;
+    const album = String(r.collectionName || '').trim();
+    return {
+      key: 's' + tid, kind: 'song', id: 'itms-s' + tid, albumId: 'itms-a' + cid, collectionId: String(cid),
+      title: title, artist: String(r.artistName || '').trim() || '아티스트 미상',
+      year: itunesYear(r.releaseDate), genre: itunesGenre(r.primaryGenreName) || '곡',
+      note: album, sub: album ? '앨범 · ' + album : '', artwork: art
+    };
+  }
+  function mergeItunesResults(albumRows, songRows){
+    const out = [], seenKey = {}, albumTitleByColl = {};
+    (albumRows || []).forEach(function(r){
+      if(r.wrapperType && r.wrapperType !== 'collection') return;
+      const it = mapItunesAlbum(r); if(!it) return;
+      if(seenKey[it.key]) return; seenKey[it.key] = true;
+      albumTitleByColl[it.collectionId] = norm(it.title);
+      out.push(it);
+    });
+    let songs = 0;
+    (songRows || []).forEach(function(r){
+      if(songs >= 5) return;
+      const it = mapItunesSong(r); if(!it) return;
+      if(seenKey[it.key]) return;
+      const albumNorm = albumTitleByColl[it.collectionId];
+      if(albumNorm && norm(it.title) === albumNorm) return;   /* 같은 앨범의 타이틀곡은 앨범 카드로 대신 */
+      seenKey[it.key] = true;
+      songs++;
+      out.push(it);
+    });
+    return out.slice(0, 17);
+  }
+  function coverPalette(url){
+    return new Promise(function(resolve){
+      try{
+        let done = false;
+        const finish = function(v){ if(done) return; done = true; resolve(v); };
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function(){
+          try{
+            const S = 32, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+            const ctx = cv.getContext('2d');
+            ctx.drawImage(img, 0, 0, S, S);
+            finish(paletteFromCanvas(ctx, S));
+          }catch(e){ finish(null); }
+        };
+        img.onerror = function(){ finish(null); };
+        setTimeout(function(){ finish(null); }, 5000);
+        img.src = String(url || '').replace(/\/600x600bb\./, '/100x100bb.');
+      }catch(e){ resolve(null); }
+    });
+  }
+  function itunesCoverMedia(it){
+    const auto = customAutoCover(it.title, it.artist);
+    return '<img src="' + esc(it.artwork) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'block\'"><span class="cover-fb" style="display:none">' + coverSVG({ c: auto.c, pattern: auto.pattern }) + '</span>';
+  }
+  function isLpSaved(id){
+    return (state.customLps || []).some(function(x){ return x.id === id; });
+  }
+  function findLiveItem(key){
+    const q = String(state.ui.albumQuery || '').trim();
+    const list = ITUNES.cache[q] || state.ui.liveResults || [];
+    for(let i = 0; i < list.length; i++){ if(list[i].key === key) return list[i]; }
+    return null;
+  }
+  function itunesToEntry(it){
+    const auto = customAutoCover(it.title, it.artist);
+    return {
+      id: it.id, albumId: it.albumId, title: it.title, artist: it.artist,
+      year: it.year || null, genre: it.genre || 'LP', note: it.note || '',
+      c: auto.c.slice(), pattern: auto.pattern, photo: it.artwork
+    };
+  }
+  function spinItunesItem(key){
+    const it = findLiveItem(key);
+    if(!it) return;
+    const entry = itunesToEntry(it);
+    state.now = Object.assign({}, entry, { mode:'lp', startedAt: new Date().toISOString() });
+    lsSet('sa_now', state.now);
+    cloudNowChanged();
+    renderQueue();
+    flashNow();
+    toast('💿 ' + it.title + ' — 지금 도는 판에 올렸어요');
+    const targetId = it.id;
+    coverPalette(it.artwork).then(function(c){
+      if(!c || !state.now || state.now.id !== targetId) return;
+      state.now.c = c;
+      lsSet('sa_now', state.now);
+      cloudStateSave();
+      renderQueue();
+    });
+  }
+  function saveItunesToLps(key){
+    const it = findLiveItem(key);
+    if(!it) return;
+    if(isLpSaved(it.id)){ toast('이미 내 LP장에 있어요 · ' + it.title); return; }
+    const auto = customAutoCover(it.title, it.artist);
+    const lp = {
+      id: it.id, title: it.title, artist: it.artist, note: it.note || '',
+      year: it.year || null, genre: it.genre || '앨범', photo: it.artwork,
+      c: auto.c.slice(), pattern: auto.pattern, createdAt: new Date().toISOString()
+    };
+    lsSet('sa_customlp_' + lp.id, lp);
+    state.customLps = [lp].concat(state.customLps || []);
+    cloudLpSave(lp);
+    renderAlbumResults();
+    toast('＋ 내 LP장에 저장했어요 · ' + lp.title);
+    const targetId = lp.id;
+    coverPalette(it.artwork).then(function(c){
+      if(!c) return;
+      const cur = (state.customLps || []).find(function(x){ return x.id === targetId; });
+      if(!cur) return;
+      cur.c = c; lsSet('sa_customlp_' + cur.id, cur); cloudLpSave(cur);
+      if(state.now && state.now.id === targetId){ state.now.c = c; lsSet('sa_now', state.now); cloudStateSave(); renderQueue(); }
+    });
+  }
+  function scheduleItunesSearch(raw){
+    const q = String(raw || '').trim();
+    clearTimeout(ITUNES.timer);
+    ITUNES.seq++;   /* 앞선 요청 결과는 무시 */
+    if(!q){ state.ui.liveState = 'idle'; state.ui.liveResults = []; renderAlbumResults(); return; }
+    if(ITUNES.cache[q]){
+      state.ui.liveResults = ITUNES.cache[q];
+      state.ui.liveState = state.ui.liveResults.length ? 'done' : 'empty';
+      renderAlbumResults();
       return;
     }
-    box.innerHTML = list.map(function(al){
-      const cur = state.now.albumId === al.id;
-      const isCustom = !!al.custom;
-      const meta = [esc(al.artist)];
-      if(al.year) meta.push('<span class="mono">' + esc(al.year) + '</span>');
-      if(al.genre) meta.push(esc(al.genre));
-      const cls = 'al-row' + (cur ? ' is-current' : '') + (isCustom ? ' is-custom' : '') + (isCustom && state.ui.newLpId === al.id ? ' is-new' : '');
-      return '<div class="' + cls + '"' + (isCustom ? ' data-lp-id="' + esc(al.id) + '"' : '') + '>' +
-        '<button type="button" class="al-main" data-spin="' + esc(al.id) + '"' + (isCustom ? ' data-custom-lp="' + esc(al.id) + '"' : '') + ' aria-label="' + esc(al.title) + ' LP로 틀기">' +
-          '<span class="al-cover">' + coverMedia(al) + '</span>' +
-          '<span class="al-info">' +
-            '<span class="al-title">' + (isCustom && !cur ? '<span class="mine-tag">직접 추가</span>' : '') + esc(al.title) + (cur ? '<span class="now-tag">지금 재생 중</span>' : '') + '</span>' +
-            '<span class="al-sub">' + meta.join(' · ') + '</span>' +
-            (al.note ? '<span class="al-note">' + esc(al.note) + '</span>' : '') +
-          '</span>' +
-        '</button>' +
-        (isCustom ? '<button type="button" class="al-del" data-del-lp="' + esc(al.id) + '" aria-label="' + esc(al.title) + ' 삭제" title="삭제">✕</button>' : '') +
-      '</div>';
-    }).join('');
+    state.ui.liveState = 'loading';
+    renderAlbumResults();
+    ITUNES.timer = setTimeout(function(){ runItunesSearch(q); }, 320);
+  }
+  function runItunesSearch(q){
+    q = String(q || '').trim();
+    if(!q) return;
+    clearTimeout(ITUNES.timer);
+    const seq = ++ITUNES.seq;
+    state.ui.liveState = 'loading';
+    renderAlbumResults();
+    const enc = encodeURIComponent(q);
+    const getJson = function(url){
+      return fetch(url, { cache: 'default' }).then(function(r){
+        if(!r.ok) throw new Error('iTunes ' + r.status);
+        return r.json();
+      });
+    };
+    const base = 'https://itunes.apple.com/search?term=' + enc + '&country=US&media=music';
+    const pAlbum = getJson(base + '&entity=album&limit=12').catch(function(){ return null; });
+    const pSong  = getJson(base + '&entity=song&limit=10').catch(function(){ return null; });
+    Promise.all([pAlbum, pSong]).then(function(res){
+      if(seq !== ITUNES.seq) return;
+      const a = res[0], s = res[1];
+      if(!a && !s){ state.ui.liveState = 'error'; renderAlbumResults(); return; }
+      const items = mergeItunesResults(a && a.results, s && s.results);
+      ITUNES.cache[q] = items;
+      const keys = Object.keys(ITUNES.cache);
+      if(keys.length > 40) delete ITUNES.cache[keys[0]];
+      state.ui.liveResults = items;
+      state.ui.liveState = items.length ? 'done' : 'empty';
+      renderAlbumResults();
+    }).catch(function(){
+      if(seq !== ITUNES.seq) return;
+      state.ui.liveState = 'error';
+      renderAlbumResults();
+    });
+  }
+
+  function albumRowDefault(al){
+    const cur = state.now.albumId === al.id;
+    const isCustom = !!al.custom;
+    const meta = [esc(al.artist)];
+    if(al.year) meta.push('<span class="mono">' + esc(al.year) + '</span>');
+    if(al.genre) meta.push(esc(al.genre));
+    const cls = 'al-row' + (cur ? ' is-current' : '') + (isCustom ? ' is-custom' : '') + (isCustom && state.ui.newLpId === al.id ? ' is-new' : '');
+    return '<div class="' + cls + '"' + (isCustom ? ' data-lp-id="' + esc(al.id) + '"' : '') + '>' +
+      '<button type="button" class="al-main" data-spin="' + esc(al.id) + '"' + (isCustom ? ' data-custom-lp="' + esc(al.id) + '"' : '') + ' aria-label="' + esc(al.title) + ' LP로 틀기">' +
+        '<span class="al-cover">' + coverMedia(al) + '</span>' +
+        '<span class="al-info">' +
+          '<span class="al-title">' + (isCustom && !cur ? '<span class="mine-tag">내 LP장</span>' : '') + esc(al.title) + (cur ? '<span class="now-tag">지금 재생 중</span>' : '') + '</span>' +
+          '<span class="al-sub">' + meta.join(' · ') + '</span>' +
+          (al.note ? '<span class="al-note">' + esc(al.note) + '</span>' : '') +
+        '</span>' +
+      '</button>' +
+      (isCustom ? '<button type="button" class="al-del" data-del-lp="' + esc(al.id) + '" aria-label="' + esc(al.title) + ' 삭제" title="삭제">✕</button>' : '') +
+    '</div>';
+  }
+  function filterCustomLps(q){
+    const raw = String(q || '').trim().toLowerCase();
+    if(!raw) return [];
+    const terms = raw.split(/\s+/);
+    return customLpEntries().filter(function(al){
+      const hay = [al.title, al.artist, String(al.year || ''), al.genre || '', al.note || ''].join(' ').toLowerCase();
+      const nh = norm(hay);
+      return terms.every(function(term){ return hay.indexOf(term) !== -1 || nh.indexOf(norm(term)) !== -1; });
+    }).slice(0, 4);
+  }
+  function liveResultRow(it){
+    const cur = !!(state.now && (state.now.albumId === it.id || state.now.id === it.id));
+    const saved = isLpSaved(it.id);
+    const meta = [esc(it.artist)];
+    if(it.year) meta.push('<span class="mono">' + esc(it.year) + '</span>');
+    if(it.genre) meta.push(esc(it.genre));
+    return '<article class="al-row lp-res' + (cur ? ' is-current' : '') + '" data-itms="' + esc(it.key) + '">' +
+      '<button type="button" class="lp-res-main" data-itunes-spin="' + esc(it.key) + '" aria-label="' + esc(it.title) + ' 지금 도는 판에 올리기">' +
+        '<span class="al-cover">' + itunesCoverMedia(it) + '</span>' +
+        '<span class="al-info">' +
+          '<span class="al-title"><span class="kind-tag' + (it.kind === 'song' ? ' is-song' : '') + '">' + (it.kind === 'song' ? '곡' : '앨범') + '</span>' + esc(it.title) + (cur ? '<span class="now-tag">지금 재생 중</span>' : '') + '</span>' +
+          '<span class="al-sub">' + meta.join(' · ') + '</span>' +
+          (it.sub ? '<span class="al-note">' + esc(it.sub) + '</span>' : '') +
+        '</span>' +
+      '</button>' +
+      '<div class="lp-res-act">' +
+        '<button type="button" class="lp-act-spin" data-itunes-spin="' + esc(it.key) + '">▶ 지금 도는 판에 올리기</button>' +
+        '<button type="button" class="lp-act-save' + (saved ? ' is-saved' : '') + '" data-itunes-save="' + esc(it.key) + '"' + (saved ? ' disabled aria-disabled="true"' : '') + '>' + (saved ? '✓ LP장' : '＋ 내 LP장') + '</button>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderAlbumResults(){
+    const box = document.getElementById('albumResults');
+    if(!box) return;
+    const prevScroll = box.scrollTop;
+    const q = String(state.ui.albumQuery || '').trim();
+    if(!q){
+      const list = filterAlbums('');
+      if(!list.length){
+        box.innerHTML = '<div class="al-empty">아직 올린 판이 없어요.<br><span>위 검색창에 가수 · 앨범명 · 곡명을 검색해 바로 틀어 보세요.</span></div>';
+        return;
+      }
+      box.innerHTML = '<div class="al-cap">추천 명반 · 내 LP장</div>' + list.map(albumRowDefault).join('');
+      box.scrollTop = prevScroll;
+      return;
+    }
+    if(state.ui.liveState === 'loading' || state.ui.liveState === 'idle'){
+      box.innerHTML = '<div class="al-loading"><span class="lp-spinner" aria-hidden="true"></span><span>전 세계 앨범 · 곡을 찾는 중…</span></div>';
+      box.scrollTop = 0;
+      return;
+    }
+    if(state.ui.liveState === 'error'){
+      box.innerHTML = '<div class="al-empty">앗, 지금 검색을 못 했어요.<br><span>인터넷 연결을 확인한 뒤 다시 시도해 주세요.</span><br><button type="button" class="al-retry" data-itunes-retry>다시 시도</button></div>';
+      box.scrollTop = 0;
+      return;
+    }
+    const local = filterCustomLps(q);
+    const live = state.ui.liveResults || [];
+    if(!live.length && !local.length){
+      box.innerHTML = '<div class="al-empty">앗, 검색 결과가 없어요.<br><span>다른 이름으로 검색하거나, 아래 <b>검색에 안 나오면 직접 입력</b>을 눌러 주세요.</span></div>';
+      box.scrollTop = 0;
+      return;
+    }
+    let html = '';
+    if(local.length) html += '<div class="al-cap">내 LP장</div>' + local.map(albumRowDefault).join('');
+    if(live.length) html += '<div class="al-cap">전 세계 앨범 · 곡</div>' + live.map(liveResultRow).join('');
+    box.innerHTML = html;
     box.scrollTop = prevScroll;
   }
   function renderLpOnly(){
@@ -3202,8 +3501,17 @@ a{color:inherit}
     el = t.closest('#meSave');
     if(el){ saveMenuEdit(); return; }
 
-    el = t.closest('#newLpBtn');
+    el = t.closest('#newLpBtn, #manualLpLink');
     if(el){ openLpEdit(); return; }
+
+    el = t.closest('[data-itunes-spin]');
+    if(el){ spinItunesItem(el.dataset.itunesSpin); return; }
+
+    el = t.closest('[data-itunes-save]');
+    if(el){ if(el.disabled) return; saveItunesToLps(el.dataset.itunesSave); return; }
+
+    el = t.closest('[data-itunes-retry]');
+    if(el){ runItunesSearch(state.ui.albumQuery); return; }
 
     el = t.closest('#lpSaveOnly');
     if(el){ saveNewLp(false); return; }
@@ -3326,7 +3634,15 @@ a{color:inherit}
     state.qr.baseUrl = e.target.value; saveQr(); renderHeader(); drawQRCard();
   });
   document.getElementById('albumSearch').addEventListener('input', function(e){
-    state.ui.albumQuery = e.target.value; renderAlbumResults();
+    state.ui.albumQuery = e.target.value;
+    scheduleItunesSearch(e.target.value);
+  });
+  document.getElementById('albumSearch').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const q = String(state.ui.albumQuery || '').trim();
+      if(q) runItunesSearch(q);
+    }
   });
   document.getElementById('lpName').addEventListener('input', function(){
     if(!state.lpEdit || !state.lpEdit.photo) updateLpPhotoUI();
